@@ -1,0 +1,50 @@
+
+services:
+
+  web:
+    build: .
+    image: love-calculator:1.0
+    container_name: love-calculator-app
+
+    ports:
+      - "5000:5000"
+
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+
+    depends_on:
+      redis:
+        condition: service_healthy
+
+    networks:
+      - love-network
+
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: love-calculator-redis
+
+    command: redis-server --appendonly yes
+
+    volumes:
+      - redis_data:/data
+
+    networks:
+      - love-network
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+    restart: unless-stopped
+
+volumes:
+  redis_data:
+
+networks:
+  love-network:
+    driver: bridge
